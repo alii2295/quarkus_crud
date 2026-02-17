@@ -1,0 +1,163 @@
+# RÉSUMÉ COMPLET - MISE EN PLACE DE QUARKUS AVEC MYSQL DANS DOCKER
+# =================================================================
+
+## ÉTAPE 1 : PRÉPARATION DU FICHIER DOCKER-COMPOSE.YML
+## Créer un fichier docker-compose.yml à la racine du projet :
+
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: quarkus-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: studentdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - quarkus-network
+volumes:
+  mysql-data:
+networks:
+  quarkus-network:
+
+
+## ÉTAPE 2 : CONFIGURATION APPLICATION.PROPERTIES
+## Dans src/main/resources/application.properties :
+
+quarkus.datasource.db-kind=mysql
+quarkus.datasource.username=root
+quarkus.datasource.password=
+quarkus.datasource.jdbc.url=jdbc:mysql://localhost:3306/studentdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+quarkus.hibernate-orm.database.version-check.enabled=false
+quarkus.hibernate-orm.database.generation=update
+quarkus.hibernate-orm.log.sql=true
+
+
+## ÉTAPE 3 : COMMANDES DOCKER (Dans un terminal)
+
+# Démarrer MySQL dans Docker
+docker-compose up -d
+
+# Vérifier que MySQL tourne
+docker ps
+
+# Voir les logs MySQL
+docker logs quarkus-mysql
+
+# Tester la connexion MySQL
+docker exec -it quarkus-mysql mysql -u root -p -e "SHOW DATABASES;"
+# (Appuyer sur Entrée pour le mot de passe vide)
+
+# Arrêter MySQL
+docker-compose down
+
+# Arrêter MySQL et supprimer les données
+docker-compose down -v
+
+
+## ÉTAPE 4 : COMMANDES QUARKUS (Dans le même terminal)
+
+# Nettoyer le projet
+mvnw clean
+
+# Compiler le projet
+mvnw compile
+
+# Lancer Quarkus en mode développement (avec le flag pour Windows)
+mvnw quarkus:dev -Dquarkus.enforceBuildGoal=false
+
+# Alternative si la commande ci-dessus ne marche pas
+mvnw compile quarkus:dev -Dquarkus.enforceBuildGoal=false
+
+
+## ÉTAPE 5 : TESTER L'API (Dans un NOUVEAU terminal)
+
+# Récupérer tous les étudiants (retourne [] si vide)
+curl http://localhost:8080/students
+
+# Créer un étudiant (Windows)
+curl -X POST http://localhost:8080/students ^
+  -H "Content-Type: application/json" ^
+  -d "{\"name\":\"Jean Dupont\",\"email\":\"jean@example.com\",\"age\":25}"
+
+# Créer un étudiant (Linux/Mac)
+curl -X POST http://localhost:8080/students \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Jean Dupont","email":"jean@example.com","age":25}'
+
+# Récupérer un étudiant par ID
+curl http://localhost:8080/students/1
+
+# Mettre à jour un étudiant
+curl -X PUT http://localhost:8080/students/1 ^
+  -H "Content-Type: application/json" ^
+  -d "{\"name\":\"Jean Modifié\",\"email\":\"jean.modifie@example.com\",\"age\":26}"
+
+# Supprimer un étudiant
+curl -X DELETE http://localhost:8080/students/1
+
+
+## ÉTAPE 6 : COMMANDES UTILES POUR LE DÉPANNAGE
+
+# Vérifier si Quarkus est bien lancé
+netstat -ano | findstr :8080
+
+# Vérifier la version de Java
+java -version
+
+# Vérifier la version de Maven
+mvnw -version
+
+# Voir les processus sur le port 8080
+netstat -ano | findstr :8080
+
+# Tuer un processus sur le port 8080 (si nécessaire)
+# D'abord trouver le PID avec la commande ci-dessus
+# Puis: taskkill /PID [NUMERO_PID] /F
+
+
+## ÉTAPE 7 : COMMANDES POUR CHANGER DE DOSSIER
+
+# Aller dans le dossier du projet
+cd C:\Users\ali\Desktop\quarkus\mon-pfe
+
+# Aller dans un dossier backend (si existant)
+cd C:\Users\ali\Desktop\quarkus\backend
+
+# Revenir au dossier parent
+cd ..
+
+
+## RAPPEL IMPORTANT :
+# - Terminal 1 : Quarkus tourne (mvnw quarkus:dev)
+# - Terminal 2 : Commandes curl pour tester l'API
+# - Quitter Quarkus : Ctrl + C dans le terminal 1
+# - Arrêter MySQL : docker-compose down
+
+## STRUCTURE DU PROJET FINALE :
+mon-pfe/
+├── docker-compose.yml
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── org/
+│       │       └── acme/
+│       │           ├── model/
+│       │           │   └── Student.java
+│       │           ├── repository/
+│       │           │   └── StudentRepository.java
+│       │           ├── ressource/
+│       │           │   └── StudentResource.java
+│       │           └── service/
+│       │               └── StudentService.java
+│       └── resources/
+│           └── application.properties
+└── target/

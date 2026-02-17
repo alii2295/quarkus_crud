@@ -1,0 +1,34 @@
+# Se connecter au conteneur MySQL et lancer MySQL client
+docker exec -it quarkus-mysql mysql -u root -p studentdb
+# Appuyez sur Entrée (mot de passe vide)
+
+# Une fois dans MySQL, exécutez ces commandes :
+
+-- Voir toutes les tables
+SHOW TABLES;
+
+-- Voir le contenu de la table students
+SELECT * FROM students;
+
+-- Voir la structure de la table
+DESCRIBE students;
+
+-- Quitter MySQL
+EXIT;
+
+
+*************************************
+
+MÉTHODE 2 : Commande en une ligne (sans entrer dans MySQL)
+bash
+# Voir toutes les bases de données
+docker exec -it quarkus-mysql mysql -u root -p -e "SHOW DATABASES;"
+
+# Voir les tables de studentdb
+docker exec -it quarkus-mysql mysql -u root -p -e "USE studentdb; SHOW TABLES;"
+
+# Voir les données des étudiants
+docker exec -it quarkus-mysql mysql -u root -p studentdb -e "SELECT * FROM students;"
+
+# Voir avec un format plus lisible
+docker exec -it quarkus-mysql mysql -u root -p studentdb -e "SELECT * FROM students \G"
