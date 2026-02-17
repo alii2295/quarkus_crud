@@ -1,4 +1,5 @@
 package org.acme.ressource;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -18,11 +19,13 @@ public class StudentResource {
     StudentService service;
 
     @GET
+    @RolesAllowed({"user", "admin"})
     public List<Student> getAll() {
         return service.getAll();
     }
 
     @GET
+    @RolesAllowed({"user", "admin"})
     @Path("{id}")
     public Response getById(@PathParam("id") Long id) {
         return service.getById(id)

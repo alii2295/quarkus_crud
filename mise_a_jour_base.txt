@@ -1,0 +1,12 @@
+4. Nettoyez et recompilez
+bash
+# Arrêtez l'application (Ctrl+C)
+
+# Supprimez tout le cache
+rmdir /s /q target
+
+# Recompilez proprement
+mvnw clean compile
+
+# Redémarrez
+mvnw quarkus:dev
