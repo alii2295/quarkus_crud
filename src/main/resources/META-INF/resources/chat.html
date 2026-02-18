@@ -23,20 +23,20 @@
     ws.onopen = () => addMessage("✅ Connecté!");
     ws.onclose = () => addMessage("❌ Déconnecté!");
     ws.onmessage = (event) => addMessage("📨 " + event.data);
-
+//Envoyer au serveur
     function sendMessage() {
         const input = document.getElementById("messageInput");
         if (input.value) {
-            ws.send(input.value);
-            addMessage("✉️ Vous: " + input.value);
+            ws.send(input.value);// ← Envoie au serveur
+            addMessage("✉️ Vous: " + input.value);// ← Affiche localement
             input.value = "";
         }
     }
-
+//afficher sur l ecran
     function addMessage(text) {
-        const div = document.createElement("div");
-        div.textContent = text;
-        document.getElementById("messages").appendChild(div);
+        const div = document.createElement("div");//cree ligne
+        div.textContent = text;// Met le texte
+        document.getElementById("messages").appendChild(div);// Ajoute à la liste
     }
 
     // Envoyer avec Entrée
