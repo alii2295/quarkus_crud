@@ -7,8 +7,9 @@ import jakarta.ws.rs.core.Response;
 import org.acme.model.Student;
 import org.acme.service.StudentService;
 
-
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Path("/students")
 @Produces(MediaType.APPLICATION_JSON)
@@ -33,9 +34,24 @@ public class StudentResource {
                 .orElse(Response.status(Response.Status.NOT_FOUND).build());
     }
 
+    // MODIFICATION: Retiré @Transactional d'ici (déplacé dans le service)
     @POST
-    public Student create(Student student) {
-        return service.create(student);
+    public Response create(Student student) {
+        Student created = service.create(student);
+
+        if (created == null) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", "mail existe deja");
+            return Response
+                    .status(Response.Status.CONFLICT)
+                    .entity(errorResponse)
+                    .build();
+        }
+
+        return Response
+                .status(Response.Status.CREATED)
+                .entity(created)
+                .build();
     }
 
     @PUT
@@ -44,7 +60,12 @@ public class StudentResource {
         if (service.update(id, student)) {
             return Response.ok(student).build();
         } else {
-            return Response.status(Response.Status.NOT_FOUND).build();
+            // AMÉLIORATION: Message plus clair pour l'utilisateur
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", "Étudiant non trouvé ou email déjà utilisé");
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(errorResponse)
+                    .build();
         }
     }
 
@@ -54,7 +75,11 @@ public class StudentResource {
         if (service.delete(id)) {
             return Response.noContent().build();
         } else {
-            return Response.status(Response.Status.NOT_FOUND).build();
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("message", "Étudiant non trouvé");
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(errorResponse)
+                    .build();
         }
     }
 }
