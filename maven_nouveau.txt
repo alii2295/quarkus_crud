@@ -1,0 +1,4 @@
+telecharger version maven  
+ajouter au path environnement
+cd C:\Users\ali\Desktop\quarkus\mon-pfe
+mvn clean compile quarkus:dev

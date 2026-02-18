@@ -1,0 +1,17 @@
+
+Vous ouvrez chat.html dans 2 onglets → 2 connexions WebSocket
+
+Vous tapez un message dans l'onglet 1
+
+Le serveur reçoit le message et le renvoie à TOUS les onglets connectés
+
+L'onglet 2 affiche le message instantanément
+
+Avantages pour votre projet :
+✅ Temps réel : Pas de rafraîchissement de page
+
+✅ Simplicité : Une seule connexion, pas de polling HTTP
+
+✅ Léger : Moins de charge que des requêtes HTTP répétées
+
+✅ Double sens : Serveur peut initier la communication
